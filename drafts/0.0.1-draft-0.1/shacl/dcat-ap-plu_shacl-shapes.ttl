@@ -158,7 +158,7 @@
         sh:nodeKind sh:Literal ;
         sh:minCount 1 ;
     ] ;
-    # reommended
+    # recommended
     sh:property [
         sh:path dcat:themeTaxonomy ;
         sh:class skos:ConceptScheme ;
@@ -405,11 +405,18 @@
     rdfs:comment "Date time date disjunction shape checks that a datatype property receives a date or a dateTime literal" ;
     rdfs:label "Date time date disjunction" ;
     sh:message "The values must be data typed as either xsd:date or xsd:dateTime" ;
-    sh:or ([
-            sh:datatype xsd:date
-        ]
+    sh:or (
+        [ sh:datatype xsd:date ]
+        [ sh:datatype xsd:dateTime ]
+        # Pattern fallback for untyped XML strings matching xsd:date (YYYY-MM-DD), optional zone data
         [
-            sh:datatype xsd:dateTime
+            sh:nodeKind sh:Literal ;
+            sh:pattern "^\\d{4}-\\d{2}-\\d{2}(Z|[+-]\\d{2}:\\d{2})?$" ;
+        ]
+        # Pattern fallback for untyped XML strings matching xsd:dateTime, optional zone data
+        [
+            sh:nodeKind sh:Literal ;
+            sh:pattern "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})?$" ;
         ]
     ) ;
     sh:closed true ;
