@@ -83,6 +83,9 @@
 # 
 #-------------------------------------------------------------------------
 
+[] a owl:Ontology ;
+   owl:imports <http://www.w3.org/2006/vcard/ns> .
+
 :Agent_Shape
     a sh:NodeShape ;
     sh:name "Agent"@en ;
@@ -274,7 +277,13 @@
     # mandatory
     sh:property [
         sh:path dcat:contactPoint ;
-        sh:class vcard:Organization ;
+        sh:or (
+            [ sh:class vcard:Kind ]
+            [ sh:class vcard:Organization ]
+            [ sh:class vcard:Individual ]
+#            [ sh:class vcard:Group ]
+#            [ sh:class vcard:Location ]
+        ) ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
     ], [
@@ -607,3 +616,65 @@
     sh:closed true ;
     sh:ignoredProperties (rdf:type) ;
     sh:targetClass dcat:Relationship .
+
+:Kind_Shape
+    a sh:NodeShape ;
+    sh:name "W3C vCard Kind Shape"@en ;
+    # mandatory
+    sh:property [
+        sh:path vcard:fn ;
+        sh:minCount 1 ;
+        sh:nodeKind sh:Literal ;
+    ] ;
+    # recommended
+    sh:property [
+        sh:path vcard:hasEmail ;
+#        sh:nodeKind sh:IRI ;
+        # nodeKind Literal is deprecated and is only kept temporarily for backwards compatibility
+        sh:nodeKind sh:IRIOrLiteral ;
+    ], [
+        sh:path vcard:hasTelephone ;
+#        sh:nodeKind sh:IRI ;
+        # nodeKind Literal is deprecated and is only kept temporarily for backwards compatibility
+        sh:nodeKind sh:IRIOrLiteral ;
+    ], [
+        sh:path vcard:hasAddress ;
+        sh:class vcard:Address ;
+    ], [
+        sh:path vcard:organization-name ;
+        sh:nodeKind sh:Literal ;
+    ] ;
+    sh:closed false ;
+    sh:targetClass vcard:Kind, vcard:Organization, vcard:Individual .
+
+:Address_Shape
+    a sh:NodeShape ;
+    sh:name "W3C vCard Address Shape"@en ;
+    # optional
+    sh:property [
+        sh:path vcard:street-address ;
+        sh:nodeKind sh:Literal ;
+        sh:maxCount 1 ;
+    ], [
+        sh:path vcard:locality ;
+        sh:nodeKind sh:Literal ;
+        sh:maxCount 1 ;
+    ], [
+        sh:path vcard:region ;
+        sh:nodeKind sh:Literal ;
+        sh:maxCount 1 ;
+    ], [
+        sh:path vcard:postal-code ;
+        sh:nodeKind sh:Literal ;
+        sh:maxCount 1 ;
+    ], [
+        sh:path vcard:country-name ;
+        sh:nodeKind sh:Literal ;
+        sh:maxCount 1 ;
+    ] ;
+    sh:closed true ;
+    sh:ignoredProperties (rdf:type vcard:type) ;
+    sh:targetClass vcard:Address .
+
+vcard:Organization rdfs:subClassOf vcard:Kind .
+vcard:Individual rdfs:subClassOf vcard:Kind .
